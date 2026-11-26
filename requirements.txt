@@ -107,3 +107,4 @@ kaggle
 pandas
 matplotlib
 jupyter
+pytest
