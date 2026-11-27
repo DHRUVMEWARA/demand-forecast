@@ -38,6 +38,16 @@ pip install -r requirements.txt
 ![Top 10 families](docs/top10_families.png)
 ![Holidays and promotions vs sales](docs/holiday_promo_vs_sales.png)
 
+## First model: LightGBM
+Val MAPE **11.40% → X%** (28-day MA baseline → LightGBM, untuned). Full table: [docs/baseline_results.md](docs/baseline_results.md)
 
+Top 5 features (share of gain):
+1. ...
+2. ...
+3. ...
+4. ...
+5. ...
+
+![Feature importance](docs/lgbm_feature_importance.png)
 
 
