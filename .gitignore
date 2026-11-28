@@ -1,10 +1,10 @@
-<<<<<<< HEAD
+
 # data — never commit
 data/
 *.db
 *.sqlite
 *.csv
-=======
+
 .venv/
 .env
 __pycache__/
@@ -237,4 +237,8 @@ access_token
 
 data/*.db
 data/raw/*.zip
->>>>>>> 680e5b3d5867fc585962c60a06906fc56fd5e72d
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
