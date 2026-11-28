@@ -109,3 +109,5 @@ matplotlib
 jupyter
 pytest
 lightgbm
+mlflow
+xgboost
