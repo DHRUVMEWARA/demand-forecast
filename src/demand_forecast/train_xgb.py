@@ -1,5 +1,5 @@
 """XGBoost on the same features and split as LightGBM; logged to MLflow."""
-from readline import backend
+
 import sys
 from pathlib import Path
 
@@ -21,8 +21,8 @@ PARAMS = {"n_estimators": 500, "learning_rate": 0.05, "max_depth": 8,
           "tree_method": "hist", "enable_categorical": True, "random_state": 42}
 
 
-def main():
-    setup_mlflow()
+def get_train_val():
+    """Load data, build features and return the time-based (train, val) split."""
     sales, holidays = load()
     df = build_features(sales, holidays).dropna(subset=FEATURE_COLS)
     for c in CAT_COLS:
@@ -30,6 +30,18 @@ def main():
 
     train = df[df["date"] < VAL_START]
     val = df[(df["date"] >= VAL_START) & (df["date"] <= VAL_END)].copy()
+    return train, val
+
+
+def daily_scores(val, pred):
+    """Clip predictions at 0, sum to total sales per day, return (MAPE %, RMSE)."""
+    daily = val.assign(pred=pred.clip(min=0)).groupby("date")[["sales", "pred"]].sum()
+    return mape(daily["sales"], daily["pred"]), rmse(daily["sales"], daily["pred"])
+
+
+def main():
+    setup_mlflow()
+    train, val = get_train_val()
     print(f"train rows: {len(train):,} | val rows: {len(val):,}")
 
     with mlflow.start_run(run_name="xgb-untuned"):
@@ -39,11 +51,7 @@ def main():
 
         model = XGBRegressor(**PARAMS)
         model.fit(train[X_COLS], train["sales"])
-        val["pred"] = model.predict(val[X_COLS]).clip(min=0)
-
-        daily = val.groupby("date")[["sales", "pred"]].sum()
-        val_mape = mape(daily["sales"], daily["pred"])
-        val_rmse = rmse(daily["sales"], daily["pred"])
+        val_mape, val_rmse = daily_scores(val, model.predict(val[X_COLS]))
         mlflow.log_metrics({"val_mape": val_mape, "val_rmse": val_rmse})
         print(f"XGBoost -> val MAPE {val_mape:.2f}%, RMSE {val_rmse:,.0f}")
         print(f"Row for docs/baseline_results.md:\n| XGBoost (untuned) | {val_mape:.2f} | {val_rmse:,.0f} |")

@@ -111,3 +111,4 @@ pytest
 lightgbm
 mlflow
 xgboost
+optuna==5.1.0
