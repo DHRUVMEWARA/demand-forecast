@@ -7,7 +7,7 @@ All models use the same features and split; runs are tracked in MLflow (experime
 | Model | Val MAPE (%) | Val RMSE | vs baseline |
 |---|---|---|---|
 | 28-day moving average (baseline) | 11.40 | 109,559 | – |
-| LightGBM (untuned) | 7.94 | 95,791 | 30% lower |
+| LightGBM (untuned) | 7.79 | 95,099 | 32% lower |
 | XGBoost (untuned) | 7.59 | 89,164 | 33% lower |
 | XGBoost (Optuna, 30 trials) | 7.48 | 90,801 | 34% lower |
 | **LightGBM (Optuna, 30 trials)** | **7.03** | **79,484** | **38% lower** |

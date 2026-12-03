@@ -178,9 +178,12 @@ def update_results(row_name, val_mape, val_rmse, path=RESULTS):
     if not m:
         sys.exit(f"Results markers not found in {path.name}")
     rows = _parse_rows(m.group(1))
-    prefix = row_name.split(" (Optuna")[0] + " (Optuna"
     new_row = (row_name, round(val_mape, 2), val_rmse)
-    idx = next((i for i, (n, _, _) in enumerate(rows) if n.startswith(prefix)), None)
+    if " (Optuna" in row_name:   # replace the tuned row whatever its trial count
+        prefix = row_name.split(" (Optuna")[0] + " (Optuna"
+        idx = next((i for i, (n, _, _) in enumerate(rows) if n.startswith(prefix)), None)
+    else:
+        idx = next((i for i, (n, _, _) in enumerate(rows) if n == row_name), None)
     if idx is None:
         rows.append(new_row)
     else:

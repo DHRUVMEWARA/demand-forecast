@@ -67,7 +67,8 @@ def main():
         val_rmse = rmse(daily["sales"], daily["pred"])
         mlflow.log_metrics({"val_mape": val_mape, "val_rmse": val_rmse})
         print(f"LightGBM -> val MAPE {val_mape:.2f}%, RMSE {val_rmse:,.0f}")
-        print(f"Row for docs/results.md:\n| LightGBM (untuned) | {val_mape:.2f} | {val_rmse:,.0f} |")
+        from demand_forecast.tune import update_results  # here to avoid a circular import
+        update_results("LightGBM (untuned)", val_mape, val_rmse)
 
         imp = (pd.Series(model.booster_.feature_importance("gain"), index=X_COLS)
                  .sort_values(ascending=True))

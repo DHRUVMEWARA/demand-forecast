@@ -60,3 +60,11 @@ Best: **LightGBM (Optuna, 30 trials)**, val MAPE 7.03%: 4.37 points and about 38
 Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params.json](models/best_params.json)
 
 ![Feature importance](docs/xgb_feature_importance.png)
+
+## What drives the forecast (SHAP)
+<!-- shap:start -->
+**Top 3 features** (mean |SHAP|, tuned XGBoost, validation window): 1. `lag_28` (sales 28 days ago), 2. `lag_21` (sales 21 days ago), 3. `roll_mean_28` (average sales over the 28 days ending 16 days ago).
+Together they make up 62% of the model's total SHAP impact; `lag_28` alone moves a typical store-family forecast by about 192 sales/day.
+<!-- shap:end -->
+
+![SHAP summary](docs/shap_summary.png)
