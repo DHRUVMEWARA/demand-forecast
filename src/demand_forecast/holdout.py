@@ -134,7 +134,7 @@ def main():
                             "holdout_mape_ma28": ma_mape, "holdout_rmse_ma28": ma_rmse,
                             "val_mape": val_mape})
         mlflow.log_artifact(str(BEST_PARAMS_PATH))
-        mlflow.xgboost.log_model(model, "model")
+        mlflow.xgboost.log_model(model, name="model")
 
     table = "\n".join(["| Model | Holdout MAPE (%) | Holdout RMSE |", "|---|---|---|"]
                       + [f"| {n} | {m:.2f} | {r:,.0f} |" for n, m, r in rows])

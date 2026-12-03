@@ -1,0 +1,23 @@
+{
+  "model": "LightGBM",
+  "tuning": "optuna-tpe, 30 trials",
+  "selected_on": {
+    "val_start": "2017-07-31",
+    "val_end": "2017-08-15",
+    "val_mape": 6.0227,
+    "val_rmse": 76344.3
+  },
+  "params": {
+    "num_leaves": 131,
+    "learning_rate": 0.17133286844931936,
+    "n_estimators": 1900,
+    "min_child_samples": 12,
+    "subsample": 0.6276853103157083,
+    "colsample_bytree": 0.7659916017568045
+  },
+  "fixed": {
+    "random_state": 42,
+    "subsample_freq": 1,
+    "verbose": -1
+  }
+}
