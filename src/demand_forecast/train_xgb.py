@@ -54,7 +54,7 @@ def main():
         val_mape, val_rmse = daily_scores(val, model.predict(val[X_COLS]))
         mlflow.log_metrics({"val_mape": val_mape, "val_rmse": val_rmse})
         print(f"XGBoost -> val MAPE {val_mape:.2f}%, RMSE {val_rmse:,.0f}")
-        print(f"Row for docs/baseline_results.md:\n| XGBoost (untuned) | {val_mape:.2f} | {val_rmse:,.0f} |")
+        print(f"Row for docs/results.md:\n| XGBoost (untuned) | {val_mape:.2f} | {val_rmse:,.0f} |")
 
         imp = pd.Series(model.feature_importances_, index=X_COLS).sort_values()
         fig, ax = plt.subplots(figsize=(8, 5))

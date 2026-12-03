@@ -1,0 +1,22 @@
+{
+  "model": "XGBoost",
+  "tuning": "optuna-tpe, 30 trials",
+  "selected_on": {
+    "val_start": "2017-07-31",
+    "val_end": "2017-08-15",
+    "val_mape": 5.9524,
+    "val_rmse": 77672.1
+  },
+  "params": {
+    "n_estimators": 1300,
+    "learning_rate": 0.14245602913630642,
+    "max_depth": 7,
+    "subsample": 0.7553777604763527,
+    "colsample_bytree": 0.7226216673690076
+  },
+  "fixed": {
+    "tree_method": "hist",
+    "enable_categorical": true,
+    "random_state": 42
+  }
+}

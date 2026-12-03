@@ -7,6 +7,7 @@ Run from the repo root:
 """
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from demand_forecast.train_xgb import PARAMS, daily_scores, get_train_val  # noq
 
 N_TRIALS = 30
 SEED = 42
+BEST_PARAMS_PATH = ROOT / "models" / "best_params.json"
 
 # Not tuned: same as the untuned XGBoost run
 FIXED = {"tree_method": "hist", "enable_categorical": True, "random_state": SEED}
@@ -34,6 +36,21 @@ FIXED = {"tree_method": "hist", "enable_categorical": True, "random_state": SEED
 # Used as trial 0, so the tuned result can never be worse than 6.69%.
 UNTUNED = {"n_estimators": PARAMS["n_estimators"], "learning_rate": PARAMS["learning_rate"],
            "max_depth": PARAMS["max_depth"], "subsample": 1.0, "colsample_bytree": 1.0}
+
+
+def save_best_params(params, val_mape, val_rmse, n_trials, path=BEST_PARAMS_PATH):
+    """Write the tuned params (plus the fixed ones and where they were picked) to JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = {
+        "model": "XGBoost",
+        "tuning": f"optuna-tpe, {n_trials} trials",
+        "selected_on": {"val_start": VAL_START, "val_end": VAL_END,
+                        "val_mape": round(val_mape, 4), "val_rmse": round(val_rmse, 1)},
+        "params": params,   # the 5 tuned params -> fit_score(params, ...)
+        "fixed": FIXED,
+    }
+    path.write_text(json.dumps(out, indent=2) + "\n")
+    print(f"Saved best params -> {path.relative_to(ROOT)}")
 
 
 def fit_score(params, train, val):
@@ -98,6 +115,7 @@ def main():
     print(f"Best params: {best}")
 
     model, val_mape, val_rmse = fit_score(best, train, val)
+    save_best_params(best, val_mape, val_rmse, args.n_trials)
 
     trials_csv = DOCS / "optuna_xgb_trials.csv"
     study.trials_dataframe().to_csv(trials_csv, index=False)
@@ -113,10 +131,11 @@ def main():
         mlflow.log_metrics({"val_mape": val_mape, "val_rmse": val_rmse})
         mlflow.log_artifact(str(trials_csv))
         mlflow.log_artifact(str(history_png))
+        mlflow.log_artifact(str(BEST_PARAMS_PATH))
         mlflow.xgboost.log_model(model, "model")
 
     print(f"\nXGBoost tuned -> val MAPE {val_mape:.2f}%, RMSE {val_rmse:,.0f}")
-    print(f"Row for docs/baseline_results.md:\n| XGBoost (Optuna, {args.n_trials} trials) | "
+    print(f"Row for docs/results.md:\n| XGBoost (Optuna, {args.n_trials} trials) | "
           f"{val_mape:.2f} | {val_rmse:,.0f} |")
     print(f"\nCommit message:\nAdd Optuna tuning for XGBoost ({args.n_trials} trials); "
           f"val MAPE 6.69% -> {val_mape:.2f}%")

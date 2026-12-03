@@ -24,8 +24,8 @@ pip install -r requirements.txt
 - [x] Repo skeleton
 - [x] Problem statement and data source
 - [ ] Download and explore the data
-- [ ] Baseline forecast
-- [ ] ML model and evaluation
+- [x] Baseline forecast
+- [x] ML model and evaluation
 - [x] Download the data (explore next)
 ## EDA findings
 
@@ -38,16 +38,20 @@ pip install -r requirements.txt
 ![Top 10 families](docs/top10_families.png)
 ![Holidays and promotions vs sales](docs/holiday_promo_vs_sales.png)
 
-## First model: LightGBM
-Val MAPE **11.40% → X%** (28-day MA baseline → LightGBM, untuned). Full table: [docs/baseline_results.md](docs/baseline_results.md)
+## Results
+Total daily sales, validation 31 Jul – 15 Aug 2017 (16 days). Tracked in MLflow.
 
-Top 5 features (share of gain):
-1. ...
-2. ...
-3. ...
-4. ...
-5. ...
+| Model | Val MAPE (%) | Val RMSE |
+|---|---|---|
+| 28-day moving average (baseline) | 11.40 | 109,559 |
+| LightGBM (untuned) | 7.94 | 95,791 |
+| XGBoost (untuned) | 6.69 | 83,403 |
+| **XGBoost (Optuna, 30 trials)** | **5.95** | **77,672** |
 
-![Feature importance](docs/lgbm_feature_importance.png)
+<!-- holdout:start -->
+**Holdout check** (15�30 Jul 2017, never scored by Optuna): tuned XGBoost **4.03%** vs untuned 3.95% and 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
+<!-- holdout:end -->
 
+Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params.json](models/best_params.json)
 
+![Feature importance](docs/xgb_feature_importance.png)

@@ -67,7 +67,7 @@ def main():
         val_rmse = rmse(daily["sales"], daily["pred"])
         mlflow.log_metrics({"val_mape": val_mape, "val_rmse": val_rmse})
         print(f"LightGBM -> val MAPE {val_mape:.2f}%, RMSE {val_rmse:,.0f}")
-        print(f"Row for docs/baseline_results.md:\n| LightGBM (untuned) | {val_mape:.2f} | {val_rmse:,.0f} |")
+        print(f"Row for docs/results.md:\n| LightGBM (untuned) | {val_mape:.2f} | {val_rmse:,.0f} |")
 
         imp = (pd.Series(model.booster_.feature_importance("gain"), index=X_COLS)
                  .sort_values(ascending=True))
