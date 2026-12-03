@@ -24,7 +24,7 @@ Tuning: `python src/demand_forecast/tune.py --model xgb` or `--model lgbm` (30 O
 ## Holdout check
 
 Optuna picked its params by scoring the val window, so tuned val scores may be a little optimistic.
-So far the holdout covers XGBoost only.
+The holdout covers XGBoost and LightGBM.
 The val window is already the end of the data, so the holdout is the 16 days just before it
 (15 – 30 Jul 2017). Optuna never scored on these days. Every model is refit on data before
 15 Jul. Run: `python src/demand_forecast/holdout.py`
@@ -35,8 +35,12 @@ The val window is already the end of the data, so the holdout is the 16 days jus
 | 28-day moving average | 14.71 | 146,450 |
 | XGBoost (untuned) | 3.84 | 40,781 |
 | XGBoost (Optuna-tuned) | 3.89 | 40,727 |
+| LightGBM (untuned) | 3.88 | 41,910 |
+| LightGBM (Optuna-tuned) | 3.25 | 37,800 |
 
-Tuned and untuned score about the same on the holdout (3.89% vs 3.84%), so the gain on val (7.48%) does not clearly carry over.
+XGBoost: tuned and untuned score about the same on the holdout (3.89% vs 3.84%), so the gain on val (7.48%) does not clearly carry over.
+
+LightGBM: tuning holds up on days Optuna never scored: 3.25% vs 3.88% untuned (val: 7.03%).
 <!-- holdout:end -->
 
 ![Optuna tuning history: XGBoost](optuna_xgb_history.png)

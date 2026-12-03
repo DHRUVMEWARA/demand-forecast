@@ -54,7 +54,7 @@ Best: **LightGBM (Optuna, 30 trials)**, val MAPE 7.03%: 4.37 points and about 38
 <!-- results:end -->
 
 <!-- holdout:start -->
-**Holdout check** (15–30 Jul 2017, never scored by Optuna): tuned XGBoost **3.89%** vs untuned 3.84% and 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
+**Holdout check** (15–30 Jul 2017, never scored by Optuna): tuned XGBoost **3.89%** (untuned 3.84%), tuned LightGBM **3.25%** (untuned 3.88%), 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
 <!-- holdout:end -->
 
 Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params.json](models/best_params.json)
