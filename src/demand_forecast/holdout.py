@@ -65,12 +65,12 @@ def ma28_scores(sales):
 
 def fill_marker(path, block):
     """Replace the text between <!-- holdout:start --> and <!-- holdout:end -->."""
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     new, n = re.subn(r"(<!-- holdout:start -->\n).*?(<!-- holdout:end -->)",
                      lambda m: m.group(1) + block + "\n" + m.group(2), text, flags=re.S)
     if n != 1:
         sys.exit(f"Holdout markers not found in {path.name}")
-    path.write_text(new)
+    path.write_text(new, encoding="utf-8")
 
 
 def main():
@@ -84,7 +84,7 @@ def main():
 
     if not BEST_PARAMS_PATH.exists():
         sys.exit(f"{BEST_PARAMS_PATH.relative_to(ROOT)} missing. Run with --export-params first.")
-    best = json.loads(BEST_PARAMS_PATH.read_text())
+    best = json.loads(BEST_PARAMS_PATH.read_text(encoding="utf-8"))
     tuned = best["params"]
 
     sales, holidays = load()

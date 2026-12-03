@@ -49,7 +49,7 @@ def save_best_params(params, val_mape, val_rmse, n_trials, path=BEST_PARAMS_PATH
         "params": params,   # the 5 tuned params -> fit_score(params, ...)
         "fixed": FIXED,
     }
-    path.write_text(json.dumps(out, indent=2) + "\n")
+    path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(f"Saved best params -> {path.relative_to(ROOT)}")
 
 

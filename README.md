@@ -49,7 +49,7 @@ Total daily sales, validation 31 Jul – 15 Aug 2017 (16 days). Tracked in MLflo
 | **XGBoost (Optuna, 30 trials)** | **5.95** | **77,672** |
 
 <!-- holdout:start -->
-**Holdout check** (15�30 Jul 2017, never scored by Optuna): tuned XGBoost **4.03%** vs untuned 3.95% and 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
+**Holdout check** (15–30 Jul 2017, never scored by Optuna): tuned XGBoost **4.03%** vs untuned 3.95% and 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
 <!-- holdout:end -->
 
 Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params.json](models/best_params.json)
