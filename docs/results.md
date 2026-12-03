@@ -8,11 +8,11 @@ All models use the same features and split; runs are tracked in MLflow (experime
 |---|---|---|---|
 | 28-day moving average (baseline) | 11.40 | 109,559 | – |
 | LightGBM (untuned) | 7.94 | 95,791 | 30% lower |
-| XGBoost (untuned) | 6.69 | 83,403 | 41% lower |
-| **XGBoost (Optuna, 30 trials)** | **5.95** | **77,672** | **48% lower** |
-| LightGBM (Optuna, 30 trials) | 6.02 | 76,344 | 47% lower |
+| XGBoost (untuned) | 7.59 | 89,164 | 33% lower |
+| XGBoost (Optuna, 30 trials) | 7.48 | 90,801 | 34% lower |
+| **LightGBM (Optuna, 30 trials)** | **7.03** | **79,484** | **38% lower** |
 
-Best: **XGBoost (Optuna, 30 trials)**, val MAPE 5.95%: 5.45 points and about 48% lower error than the 28-day MA baseline (11.40%).
+Best: **LightGBM (Optuna, 30 trials)**, val MAPE 7.03%: 4.37 points and about 38% lower error than the 28-day MA baseline (11.40%).
 <!-- results:end -->
 
 For reference, a lag-7 forecast (same weekday last week) scores 14.31% / 148,439.
@@ -33,10 +33,10 @@ The val window is already the end of the data, so the holdout is the 16 days jus
 | Model | Holdout MAPE (%) | Holdout RMSE |
 |---|---|---|
 | 28-day moving average | 14.71 | 146,450 |
-| XGBoost (untuned) | 3.95 | 43,231 |
-| XGBoost (Optuna-tuned) | 4.03 | 44,721 |
+| XGBoost (untuned) | 3.84 | 40,781 |
+| XGBoost (Optuna-tuned) | 3.89 | 40,727 |
 
-Tuning does not carry over: tuned 4.03% vs 3.95% untuned on the holdout, so part of the 5.95% val score is fitted to the val window.
+Tuned and untuned score about the same on the holdout (3.89% vs 3.84%), so the gain on val (7.48%) does not clearly carry over.
 <!-- holdout:end -->
 
 ![Optuna tuning history: XGBoost](optuna_xgb_history.png)

@@ -2,7 +2,8 @@
 import pandas as pd
 
 GROUP = ["store_nbr", "family"]
-LAGS = (7, 14, 28)
+HORIZON = 16                  # we forecast 16 days ahead
+LAGS = (16, 21, 28, 35)       # every lag >= HORIZON, so no future data
 WINDOWS = (7, 28)
 
 LAG_COLS = [f"lag_{l}" for l in LAGS] + [f"roll_mean_{w}" for w in WINDOWS]
@@ -13,7 +14,7 @@ FEATURE_COLS = LAG_COLS + CALENDAR_COLS
 def add_lag_features(df: pd.DataFrame) -> pd.DataFrame:
     """Lags and rolling means of past sales, computed separately per store-family.
 
-    Rolling means use sales.shift(1), so a row never sees its own day's sales.
+    Rolling means use sales.shift(HORIZON), so a row never sees sales from the forecast window.
     """
     df = df.sort_values(GROUP + ["date"]).reset_index(drop=True)
     g = df.groupby(GROUP, sort=False)["sales"]
@@ -21,7 +22,7 @@ def add_lag_features(df: pd.DataFrame) -> pd.DataFrame:
     for lag in LAGS:
         df[f"lag_{lag}"] = g.shift(lag)
 
-    past = g.shift(1)  # yesterday and earlier only
+    past = g.shift(HORIZON)  # only sales from 16+ days ago
     for w in WINDOWS:
         df[f"roll_mean_{w}"] = past.groupby([df[c] for c in GROUP], sort=False).transform(
             lambda s: s.rolling(w, min_periods=w).mean()

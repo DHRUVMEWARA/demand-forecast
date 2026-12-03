@@ -4,15 +4,15 @@
   "selected_on": {
     "val_start": "2017-07-31",
     "val_end": "2017-08-15",
-    "val_mape": 5.9524,
-    "val_rmse": 77672.1
+    "val_mape": 7.4781,
+    "val_rmse": 90800.8
   },
   "params": {
-    "n_estimators": 1300,
-    "learning_rate": 0.14245602913630642,
-    "max_depth": 7,
-    "subsample": 0.7553777604763527,
-    "colsample_bytree": 0.7226216673690076
+    "max_depth": 10,
+    "learning_rate": 0.020947360650292436,
+    "n_estimators": 500,
+    "subsample": 0.9151131537475424,
+    "colsample_bytree": 0.9127205379685408
   },
   "fixed": {
     "tree_method": "hist",

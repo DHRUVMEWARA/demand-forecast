@@ -46,15 +46,15 @@ Total daily sales, validation 31 Jul – 15 Aug 2017 (16 days). Tracked in MLflo
 |---|---|---|---|
 | 28-day moving average (baseline) | 11.40 | 109,559 | – |
 | LightGBM (untuned) | 7.94 | 95,791 | 30% lower |
-| XGBoost (untuned) | 6.69 | 83,403 | 41% lower |
-| **XGBoost (Optuna, 30 trials)** | **5.95** | **77,672** | **48% lower** |
-| LightGBM (Optuna, 30 trials) | 6.02 | 76,344 | 47% lower |
+| XGBoost (untuned) | 7.59 | 89,164 | 33% lower |
+| XGBoost (Optuna, 30 trials) | 7.48 | 90,801 | 34% lower |
+| **LightGBM (Optuna, 30 trials)** | **7.03** | **79,484** | **38% lower** |
 
-Best: **XGBoost (Optuna, 30 trials)**, val MAPE 5.95%: 5.45 points and about 48% lower error than the 28-day MA baseline (11.40%).
+Best: **LightGBM (Optuna, 30 trials)**, val MAPE 7.03%: 4.37 points and about 38% lower error than the 28-day MA baseline (11.40%).
 <!-- results:end -->
 
 <!-- holdout:start -->
-**Holdout check** (15–30 Jul 2017, never scored by Optuna): tuned XGBoost **4.03%** vs untuned 3.95% and 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
+**Holdout check** (15–30 Jul 2017, never scored by Optuna): tuned XGBoost **3.89%** vs untuned 3.84% and 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
 <!-- holdout:end -->
 
 Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params.json](models/best_params.json)

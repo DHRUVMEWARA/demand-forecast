@@ -37,21 +37,22 @@ def row(feats, store, date):
 def test_lag_values(sales, holidays):
     f = build_features(sales, holidays)
     r = row(f, 1, "2017-02-15")                   # day index 45 -> sales 145
-    assert r["lag_7"] == 138 and r["lag_14"] == 131 and r["lag_28"] == 117
+    assert r["lag_16"] == 129 and r["lag_21"] == 124
+    assert r["lag_28"] == 117 and r["lag_35"] == 110
 
 
-def test_rolling_excludes_today(sales, holidays):
+def test_rolling_excludes_forecast_window(sales, holidays):
     f = build_features(sales, holidays)
     r = row(f, 1, "2017-02-15")
-    assert r["roll_mean_7"] == pytest.approx(np.mean(range(138, 145)))   # 7 days before
-    assert r["roll_mean_28"] == pytest.approx(np.mean(range(117, 145)))
+    assert r["roll_mean_7"] == pytest.approx(np.mean(range(123, 130)))    # days 16-22 before
+    assert r["roll_mean_28"] == pytest.approx(np.mean(range(102, 130)))   # days 16-43 before
 
 
 def test_groups_do_not_mix(sales, holidays):
     f = build_features(sales, holidays)
     for _, g in f.groupby(GROUP):
-        assert g["lag_7"].iloc[:7].isna().all()
-        assert g["lag_7"].iloc[7:].notna().all()
+        assert g["lag_16"].iloc[:16].isna().all()
+        assert g["lag_16"].iloc[16:].notna().all()
 
 
 def test_no_future_leakage(sales, holidays):
@@ -67,6 +68,22 @@ def test_no_future_leakage(sales, holidays):
         return f[f["date"] <= cutoff].set_index(KEYS).sort_index()[FEATURE_COLS]
 
     pd.testing.assert_frame_equal(upto(before), upto(after))
+
+
+def test_no_leak_inside_forecast_window(sales, holidays):
+    """Sales from the cutoff onward must not change features of the next 15 days."""
+    cutoff = pd.Timestamp("2017-02-10")
+    before = build_features(sales, holidays)
+
+    tampered = sales.copy()
+    tampered.loc[tampered["date"] >= cutoff, "sales"] = 1e9
+    after = build_features(tampered, holidays)
+
+    def window(f):
+        m = f["date"] <= cutoff + pd.Timedelta(days=15)
+        return f[m].set_index(KEYS).sort_index()[FEATURE_COLS]
+
+    pd.testing.assert_frame_equal(window(before), window(after))
 
 
 def test_calendar_and_holiday(sales, holidays):

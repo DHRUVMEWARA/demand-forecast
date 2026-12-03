@@ -4,16 +4,16 @@
   "selected_on": {
     "val_start": "2017-07-31",
     "val_end": "2017-08-15",
-    "val_mape": 6.0227,
-    "val_rmse": 76344.3
+    "val_mape": 7.0308,
+    "val_rmse": 79484.0
   },
   "params": {
-    "num_leaves": 131,
-    "learning_rate": 0.17133286844931936,
-    "n_estimators": 1900,
-    "min_child_samples": 12,
-    "subsample": 0.6276853103157083,
-    "colsample_bytree": 0.7659916017568045
+    "num_leaves": 180,
+    "learning_rate": 0.2675161711419884,
+    "n_estimators": 1500,
+    "min_child_samples": 73,
+    "subsample": 0.6867224716436137,
+    "colsample_bytree": 0.6506397072598396
   },
   "fixed": {
     "random_state": 42,
