@@ -1,11 +1,10 @@
 # Demand Forecast
 
-**Problem:** Forecast monthly sales per product 3 months ahead to cut stock-outs and over-stock.
+**Problem:** Forecast total daily sales 16 days ahead to cut stock-outs and over-stock.
 
 ## Data source
 - **Main:** Kaggle "Store Sales - Time Series Forecasting" (public, so anyone can rerun the project)
   - Daily sales by store and product family, 2013-2017, plus promotions, oil prices, holidays and store info
-  - Daily data will be rolled up to monthly sales per product family
 - **Optional:** anonymised family-business sales data, used with permission. It stays private and is never uploaded to GitHub.
 
 ## Get the data
@@ -57,14 +56,21 @@ Best: **LightGBM (Optuna, 30 trials)**, val MAPE 7.03%: 4.37 points and about 38
 **Holdout check** (15–30 Jul 2017, never scored by Optuna): tuned XGBoost **3.89%** (untuned 3.84%), tuned LightGBM **3.25%** (untuned 3.88%), 28-day MA 14.71%. Details: [docs/results.md](docs/results.md)
 <!-- holdout:end -->
 
-Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params.json](models/best_params.json)
+Full table and plots: [docs/results.md](docs/results.md) · Best params: [models/best_params_lgbm.json](models/best_params_lgbm.json)
 
-![Feature importance](docs/xgb_feature_importance.png)
+![Feature importance](docs/lgbm_feature_importance.png)
 
 ## What drives the forecast (SHAP)
 <!-- shap:start -->
-**Top 3 features** (mean |SHAP|, tuned XGBoost, validation window): 1. `lag_28` (sales 28 days ago), 2. `lag_21` (sales 21 days ago), 3. `roll_mean_28` (average sales over the 28 days ending 16 days ago).
-Together they make up 62% of the model's total SHAP impact; `lag_28` alone moves a typical store-family forecast by about 192 sales/day.
+**Top 3 features** (mean |SHAP|, tuned LightGBM, validation window): 1. `lag_28` (sales 28 days ago), 2. `lag_21` (sales 21 days ago), 3. `roll_mean_28` (average sales over the 28 days ending 16 days ago).
+Together they make up 49% of the model's total SHAP impact; `lag_28` alone moves a typical store-family forecast by about 142 sales/day.
 <!-- shap:end -->
 
-![SHAP summary](docs/shap_summary.png)
+![SHAP summary](docs/shap_summary_lgbm.png)
+
+## Business recommendations
+The top SHAP features show the model leans on sales from the same weekday in earlier weeks, so planning can lean on those patterns too.
+
+1. **Plan stock around the same weekday 3 to 4 weeks back (`lag_28`, `lag_21`).** Sales 28 and 21 days ago are the strongest signals. Set weekly replenishment from what sold on the matching weekday 3 to 4 weeks earlier, and review order sizes on a 4-week cycle.
+2. **Use the 28-day average as the base order level (`roll_mean_28`).** The recent 28-day average sets the baseline demand. Adjust it for known events, such as holidays and promotions, instead of rebuilding the forecast each time.
+3. **Watch the 3-4 week window for early warning.** A sharp drop or spike in sales 21 to 28 days ago will flow into the forecast 16 days out, so flag unusual days in that window early and fix the data or reorder before they distort the plan.

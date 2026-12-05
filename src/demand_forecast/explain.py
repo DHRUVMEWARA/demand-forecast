@@ -2,8 +2,8 @@
 
 Refits the model with its saved Optuna params (models/best_params*.json) on the training data
 (before 31 Jul 2017), which gives the same model as the Optuna run, then explains a sample of
-validation rows with shap.TreeExplainer. Saves docs/shap_summary.png and writes the top 3
-features into README.md.
+validation rows with shap.TreeExplainer. Saves docs/shap_summary.png (XGBoost) or
+docs/shap_summary_lgbm.png (LightGBM) and writes the top 3 features into README.md.
 
 Run from the repo root:
     python src/demand_forecast/explain.py                # tuned XGBoost
@@ -33,7 +33,7 @@ from demand_forecast.tune import MODELS, fit_score  # noqa: E402
 N_SAMPLE = 5_000
 SEED = 42
 README = ROOT / "README.md"
-PLOT = DOCS / "shap_summary.png"
+PLOTS = {"xgb": DOCS / "shap_summary.png", "lgbm": DOCS / "shap_summary_lgbm.png"}
 
 MEANING = {
     "dayofweek": "day of the week", "month": "month", "is_payday": "payday (15th / month end)",
@@ -61,14 +61,15 @@ def readme_lines(imp, name):
             f"{top.iloc[0]:,.0f} sales/day.")
 
 
-def write_readme(lines):
+def write_readme(lines, plot):
     text = README.read_text(encoding="utf-8")
     block = f"<!-- shap:start -->\n{lines}\n<!-- shap:end -->"
     if "<!-- shap:start -->" in text:
         text = re.sub(r"<!-- shap:start -->.*?<!-- shap:end -->", lambda _: block, text, flags=re.S)
     else:
         text = (text.rstrip("\n") + "\n\n## What drives the forecast (SHAP)\n" + block
-                + "\n\n![SHAP summary](docs/shap_summary.png)\n")
+                + f"\n\n![SHAP summary](docs/{plot.name})\n")
+    text = re.sub(r"!\[SHAP summary\]\(docs/[^)]*\)", lambda _: f"![SHAP summary](docs/{plot.name})", text)
     README.write_text(text, encoding="utf-8")
 
 
@@ -78,6 +79,7 @@ def main():
     args = parser.parse_args()
     cfg = MODELS[args.model]
     name = cfg["name"]
+    plot = PLOTS[args.model]
 
     best = json.loads(cfg["params_path"].read_text(encoding="utf-8"))
     train, val = get_train_val()
@@ -97,8 +99,8 @@ def main():
     shap.summary_plot(sv, X_plot, show=False, max_display=len(X_COLS))
     plt.title(f"SHAP summary: tuned {name} (validation rows)")
     plt.tight_layout()
-    plt.savefig(PLOT, dpi=150, bbox_inches="tight")
-    print(f"Saved {PLOT.relative_to(ROOT)}")
+    plt.savefig(plot, dpi=150, bbox_inches="tight")
+    print(f"Saved {plot.relative_to(ROOT)}")
 
     imp = pd.Series(np.abs(sv).mean(axis=0), index=X_COLS).sort_values(ascending=False)
     print("\nMean |SHAP| (sales/day):")
@@ -106,7 +108,7 @@ def main():
         print(f"  {f:<14} {v:>10,.1f}")
 
     lines = readme_lines(imp, name)
-    write_readme(lines)
+    write_readme(lines, plot)
     print(f"\nREADME.md updated:\n{lines}")
 
 
