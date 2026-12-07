@@ -21,6 +21,20 @@
 ## Setup
 pip install -r requirements.txt
 
+## Reproduce the results
+Run from the repo root, after loading the data (see "Get the data"):
+
+    python src/demand_forecast/train_lgbm.py                # untuned LightGBM, logs to MLflow
+    python src/demand_forecast/tune.py --model lgbm         # 30 Optuna trials, updates docs/results.md
+    python src/demand_forecast/holdout.py                   # holdout check
+    python src/demand_forecast/explain.py --model lgbm      # SHAP
+    python -m pytest -q                                     # unit tests
+
+## Demo app
+    streamlit run app/streamlit_app.py
+
+Trains the tuned LightGBM on first start (a minute or two), then lets you pick a store and product family and compare the 16-day forecast with actual sales and the 28-day average baseline.
+
 ## Status
 - [x] Repo skeleton
 - [x] Problem statement and data source
@@ -28,6 +42,8 @@ pip install -r requirements.txt
 - [x] Baseline forecast
 - [x] ML model and evaluation
 - [x] Download the data (explore next)
+- [x] Continuous integration (ruff + pytest)
+- [x] Demo app (Streamlit)
 ## EDA findings
 
 ![Daily sales trend](docs/daily_sales_trend.png)
