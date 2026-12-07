@@ -33,7 +33,7 @@ Run from the repo root, after loading the data (see "Get the data"):
 ## Demo app
     streamlit run app/streamlit_app.py
 
-Uses `data/store_sales.db` if present, otherwise the small committed sample `app/sample_store_sales.db` (create it with `python src/demand_forecast/make_sample.py`). Trains the tuned LightGBM on first start (a minute or two), then lets you pick a store and product family and compare the 16-day forecast with actual sales and the 28-day average baseline.
+Loads the saved forecast `app/forecast_data.csv.gz` (instant start). Create or refresh it with `python src/demand_forecast/export_forecast.py` after re-tuning. Without it, the app trains the tuned LightGBM from `data/store_sales.db`, or from the small sample `app/sample_store_sales.db` (`python src/demand_forecast/make_sample.py`). Then pick a store and product family to compare the 16-day forecast with actual sales and the 28-day average baseline.
 
 ## Status
 - [x] Repo skeleton

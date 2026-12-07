@@ -1,8 +1,9 @@
 """Demand forecast demo. Run from the repo root:  streamlit run app/streamlit_app.py
 
-Needs data/store_sales.db (see README, "Get the data"). The tuned LightGBM is trained once on
-start-up (about a minute or two) and cached; then pick a store and product family to compare the
-16-day forecast with actual sales and with the 28-day moving-average baseline.
+Loads the saved forecast app/forecast_data.csv.gz (see export_forecast.py) so it starts instantly.
+Without it, falls back to training the tuned LightGBM from data/store_sales.db (or the sample DB).
+Pick a store and product family to compare the 16-day forecast with actual sales and with the
+28-day moving-average baseline.
 """
 import os
 import sqlite3
@@ -17,10 +18,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from demand_forecast.metrics import mape, rmse, wape
 from demand_forecast.predict import forecast_window, load_best_params
 
+ARTIFACT = ROOT / "app" / "forecast_data.csv.gz"     # saved forecast, committed to the repo
 FULL_DB = ROOT / "data" / "store_sales.db"
 SAMPLE_DB = ROOT / "app" / "sample_store_sales.db"   # small subset committed to the repo
+USE_ARTIFACT = ARTIFACT.exists() and not os.environ.get("DEMAND_DB")
 DB_PATH = Path(os.environ.get("DEMAND_DB") or (FULL_DB if FULL_DB.exists() else SAMPLE_DB))
-USING_SAMPLE = DB_PATH == SAMPLE_DB
+USING_SAMPLE = not USE_ARTIFACT and DB_PATH == SAMPLE_DB
 START = "2016-01-01"
 VAL_START, VAL_END = "2017-07-31", "2017-08-15"
 ALL = "All"
@@ -28,7 +31,7 @@ ALL = "All"
 st.set_page_config(page_title="Demand Forecast", layout="wide")
 st.title("Demand Forecast: 16 days ahead")
 
-if not DB_PATH.exists():
+if not USE_ARTIFACT and not DB_PATH.exists():
     st.error(f"Database not found at {DB_PATH}. Follow 'Get the data' in the README first "
              "(or run src/demand_forecast/make_sample.py to create the sample).")
     st.stop()
@@ -37,8 +40,11 @@ if USING_SAMPLE:
             "Numbers differ from the full-data results in the README.")
 
 
-@st.cache_resource(show_spinner="Training the tuned LightGBM (first run only)...")
+@st.cache_resource(show_spinner="Loading the forecast (trains the model if no saved forecast)...")
 def load_forecast():
+    if USE_ARTIFACT:
+        data = pd.read_csv(ARTIFACT, parse_dates=["date"])
+        return data.dropna(subset=["pred"]), data[["date", "store_nbr", "family", "sales"]]
     with sqlite3.connect(DB_PATH) as conn:
         sales = pd.read_sql(
             "SELECT date, store_nbr, family, sales, onpromotion FROM train WHERE date >= ?",

@@ -56,3 +56,17 @@ def test_wape():
     assert wape([100, 100], [90, 120]) == 15.0          # (10 + 20) / 200
     assert wape([1, 0, 3], [1, 0, 3]) == 0
     assert np.isnan(wape([0, 0], [1, 2]))
+
+
+def test_export_forecast_roundtrip(tmp_path):
+    from demand_forecast.export_forecast import export_forecast
+
+    params = {"n_estimators": 20, "min_child_samples": 5, "random_state": 0, "verbose": -1}
+    out = tmp_path / "f.csv.gz"
+    export_forecast(make_sales(), make_holidays(), params, out=out, val_start="2017-04-15",
+                    val_end="2017-04-30", chart_start="2017-04-01")
+    data = pd.read_csv(out, parse_dates=["date"])
+    assert list(data.columns) == ["date", "store_nbr", "family", "sales", "pred"]
+    assert data["date"].min() == pd.Timestamp("2017-04-01")
+    in_val = data["date"] >= "2017-04-15"
+    assert data.loc[in_val, "pred"].notna().all() and data.loc[~in_val, "pred"].isna().all()
