@@ -21,12 +21,25 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from demand_forecast.features import FEATURE_COLS, build_features  # noqa: E402
-from demand_forecast.metrics import mape, rmse  # noqa: E402
-from demand_forecast.train_lgbm import (  # noqa: E402
-    CAT_COLS, DOCS, EXPERIMENT, START, VAL_END, VAL_START, X_COLS, load, setup_mlflow)
-from demand_forecast.tune import (  # noqa: E402
-    BEST_PARAMS_PATH, MODELS, UNTUNED, fit_score, save_best_params)
+from demand_forecast.features import FEATURE_COLS, build_features
+from demand_forecast.metrics import mape, rmse
+from demand_forecast.train_lgbm import (
+    CAT_COLS,
+    DOCS,
+    EXPERIMENT,
+    START,
+    VAL_END,
+    VAL_START,
+    X_COLS,
+    load,
+    setup_mlflow,
+)
+from demand_forecast.tune import (
+    MODELS,
+    UNTUNED,
+    fit_score,
+    save_best_params,
+)
 
 HOLDOUT_START, HOLDOUT_END = "2017-07-15", "2017-07-30"   # 16 days before val
 INT_PARAMS = {"max_depth", "n_estimators"}
@@ -67,7 +80,7 @@ def fill_marker(path, block):
     """Replace the text between <!-- holdout:start --> and <!-- holdout:end -->."""
     text = path.read_text(encoding="utf-8")
     new, n = re.subn(r"(<!-- holdout:start -->\n).*?(<!-- holdout:end -->)",
-                     lambda m: m.group(1) + block + "\n" + m.group(2), text, flags=re.S)
+                     lambda m: m.group(1) + block + "\n" + m.group(2), text, flags=re.DOTALL)
     if n != 1:
         sys.exit(f"Holdout markers not found in {path.name}")
     path.write_text(new, encoding="utf-8")

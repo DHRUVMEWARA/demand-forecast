@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import mlflow
@@ -25,10 +26,16 @@ from xgboost import XGBRegressor
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from demand_forecast import train_lgbm  # noqa: E402
-from demand_forecast.train_lgbm import (  # noqa: E402
-    DOCS, START, VAL_END, VAL_START, X_COLS, setup_mlflow)
-from demand_forecast.train_xgb import PARAMS, daily_scores, get_train_val  # noqa: E402
+from demand_forecast import train_lgbm
+from demand_forecast.train_lgbm import (
+    DOCS,
+    START,
+    VAL_END,
+    VAL_START,
+    X_COLS,
+    setup_mlflow,
+)
+from demand_forecast.train_xgb import PARAMS, daily_scores, get_train_val
 
 N_TRIALS = 30
 SEED = 42
@@ -139,7 +146,7 @@ def plot_history(study, path, name):
 def _parse_rows(block):
     rows = []
     for line in block.splitlines():
-        if not line.startswith("|") or line.startswith("|---") or line.startswith("| Model"):
+        if not line.startswith("|") or line.startswith(("|---", "| Model")):
             continue
         cells = [c.strip().strip("*").strip() for c in line.strip().strip("|").split("|")]
         try:
@@ -166,15 +173,15 @@ def render_results(rows):
             cells = [f"**{c}**" for c in cells]
         lines.append("| " + " | ".join(cells) + " |")
     lower = (base - best_mape) / base * 100
-    lines += ["", f"Best: **{best_name}**, val MAPE {best_mape:.2f}%: "
-                  f"{base - best_mape:.2f} points and about {lower:.0f}% lower error than "
-                  f"the 28-day MA baseline ({base:.2f}%)."]
+    lines += ["", (f"Best: **{best_name}**, val MAPE {best_mape:.2f}%: "
+                   f"{base - best_mape:.2f} points and about {lower:.0f}% lower error than "
+                   f"the 28-day MA baseline ({base:.2f}%).")]
     return "\n".join(lines)
 
 
 def update_results(row_name, val_mape, val_rmse, path=RESULTS):
     text = path.read_text(encoding="utf-8")
-    m = re.search(r"<!-- results:start -->\n(.*?)<!-- results:end -->", text, flags=re.S)
+    m = re.search(r"<!-- results:start -->\n(.*?)<!-- results:end -->", text, flags=re.DOTALL)
     if not m:
         sys.exit(f"Results markers not found in {path.name}")
     rows = _parse_rows(m.group(1))

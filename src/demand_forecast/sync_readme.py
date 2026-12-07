@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "docs" / "results.md"
 README = ROOT / "README.md"
-MARKERS = re.compile(r"<!-- results:start -->\n(.*?)<!-- results:end -->", flags=re.S)
+MARKERS = re.compile(r"<!-- results:start -->\n(.*?)<!-- results:end -->", flags=re.DOTALL)
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
         readme = MARKERS.sub(lambda _: block, readme, count=1)
     else:
         # First run: swap the first table under '## Results' for the marked block
-        table = re.search(r"(## Results\n(?:(?!\n\|).)*\n)((?:\|[^\n]*\n)+)", readme, flags=re.S)
+        table = re.search(r"(## Results\n(?:(?!\n\|).)*\n)((?:\|[^\n]*\n)+)", readme, flags=re.DOTALL)
         if not table:
             sys.exit("No table found under '## Results' in README.md")
         readme = readme[:table.start(2)] + block + "\n" + readme[table.end(2):]

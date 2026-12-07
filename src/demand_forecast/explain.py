@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,10 +26,10 @@ import shap
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from demand_forecast.features import HORIZON  # noqa: E402
-from demand_forecast.train_lgbm import DOCS, X_COLS  # noqa: E402
-from demand_forecast.train_xgb import get_train_val  # noqa: E402
-from demand_forecast.tune import MODELS, fit_score  # noqa: E402
+from demand_forecast.features import HORIZON
+from demand_forecast.train_lgbm import DOCS, X_COLS
+from demand_forecast.train_xgb import get_train_val
+from demand_forecast.tune import MODELS, fit_score
 
 N_SAMPLE = 5_000
 SEED = 42
@@ -65,7 +66,7 @@ def write_readme(lines, plot):
     text = README.read_text(encoding="utf-8")
     block = f"<!-- shap:start -->\n{lines}\n<!-- shap:end -->"
     if "<!-- shap:start -->" in text:
-        text = re.sub(r"<!-- shap:start -->.*?<!-- shap:end -->", lambda _: block, text, flags=re.S)
+        text = re.sub(r"<!-- shap:start -->.*?<!-- shap:end -->", lambda _: block, text, flags=re.DOTALL)
     else:
         text = (text.rstrip("\n") + "\n\n## What drives the forecast (SHAP)\n" + block
                 + f"\n\n![SHAP summary](docs/{plot.name})\n")

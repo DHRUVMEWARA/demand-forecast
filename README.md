@@ -1,5 +1,7 @@
 # Demand Forecast
 
+[![CI](https://github.com/DHRUVMEWARA/demand-forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/DHRUVMEWARA/demand-forecast/actions/workflows/ci.yml)
+
 **Problem:** Forecast total daily sales 16 days ahead to cut stock-outs and over-stock.
 
 ## Data source
@@ -22,7 +24,7 @@ pip install -r requirements.txt
 ## Status
 - [x] Repo skeleton
 - [x] Problem statement and data source
-- [ ] Download and explore the data
+- [x] Download and explore the data
 - [x] Baseline forecast
 - [x] ML model and evaluation
 - [x] Download the data (explore next)
@@ -32,7 +34,7 @@ pip install -r requirements.txt
 
 1. **Sales are growing.** Average daily sales more than doubled, from ~386K in 2013 to ~856K in 2017 (+122%; 2017 data runs to mid-August). Sales drop to near zero every 1 January, when stores are closed.
 2. **A few families drive the business.** GROCERY I, BEVERAGES and PRODUCE make up 64% of all sales, so forecast accuracy on these matters most.
-3. **Holidays and promotions lift sales.** National holidays average +19% above normal days, and store-family-days on promotion sell __% more than those without. Part of the promo effect comes from promotions being used more on big families, so the model needs both features rather than taking this number at face value.
+3. **Holidays and promotions lift sales.** National holidays average +19% above normal days, and store-family-days on promotion sell 619% more than those without. Part of the promo effect comes from promotions being used more on big families, so the model needs both features rather than taking this number at face value.
 
 ![Top 10 families](docs/top10_families.png)
 ![Holidays and promotions vs sales](docs/holiday_promo_vs_sales.png)

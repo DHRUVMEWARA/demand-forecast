@@ -25,7 +25,7 @@ def add_lag_features(df: pd.DataFrame) -> pd.DataFrame:
     past = g.shift(HORIZON)  # only sales from 16+ days ago
     for w in WINDOWS:
         df[f"roll_mean_{w}"] = past.groupby([df[c] for c in GROUP], sort=False).transform(
-            lambda s: s.rolling(w, min_periods=w).mean()
+            lambda s, w=w: s.rolling(w, min_periods=w).mean()
         )
     return df
 

@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import mlflow
@@ -12,10 +13,18 @@ from xgboost import XGBRegressor
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from demand_forecast.features import FEATURE_COLS, build_features  # noqa: E402
-from demand_forecast.metrics import mape, rmse  # noqa: E402
-from demand_forecast.train_lgbm import (  # noqa: E402
-    CAT_COLS, DOCS, START, VAL_END, VAL_START, X_COLS, load, setup_mlflow)
+from demand_forecast.features import FEATURE_COLS, build_features
+from demand_forecast.metrics import mape, rmse
+from demand_forecast.train_lgbm import (
+    CAT_COLS,
+    DOCS,
+    START,
+    VAL_END,
+    VAL_START,
+    X_COLS,
+    load,
+    setup_mlflow,
+)
 
 PARAMS = {"n_estimators": 500, "learning_rate": 0.05, "max_depth": 8,
           "tree_method": "hist", "enable_categorical": True, "random_state": 42}
@@ -54,7 +63,9 @@ def main():
         val_mape, val_rmse = daily_scores(val, model.predict(val[X_COLS]))
         mlflow.log_metrics({"val_mape": val_mape, "val_rmse": val_rmse})
         print(f"XGBoost -> val MAPE {val_mape:.2f}%, RMSE {val_rmse:,.0f}")
-        from demand_forecast.tune import update_results  # here to avoid a circular import
+        from demand_forecast.tune import (
+            update_results,  # here to avoid a circular import
+        )
         update_results("XGBoost (untuned)", val_mape, val_rmse)
 
         imp = pd.Series(model.feature_importances_, index=X_COLS).sort_values()
