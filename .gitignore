@@ -242,3 +242,6 @@ data/raw/*.zip
 mlruns/
 mlartifacts/
 mlflow.db
+
+# small sample DB used by the app on Streamlit Cloud
+!app/sample_store_sales.db

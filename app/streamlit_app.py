@@ -17,7 +17,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from demand_forecast.metrics import mape, rmse
 from demand_forecast.predict import forecast_window, load_best_params
 
-DB_PATH = Path(os.environ.get("DEMAND_DB", ROOT / "data" / "store_sales.db"))
+FULL_DB = ROOT / "data" / "store_sales.db"
+SAMPLE_DB = ROOT / "app" / "sample_store_sales.db"   # small subset committed to the repo
+DB_PATH = Path(os.environ.get("DEMAND_DB") or (FULL_DB if FULL_DB.exists() else SAMPLE_DB))
+USING_SAMPLE = DB_PATH == SAMPLE_DB
 START = "2016-01-01"
 VAL_START, VAL_END = "2017-07-31", "2017-08-15"
 ALL = "All"
@@ -26,8 +29,12 @@ st.set_page_config(page_title="Demand Forecast", layout="wide")
 st.title("Demand Forecast: 16 days ahead")
 
 if not DB_PATH.exists():
-    st.error(f"Database not found at {DB_PATH}. Follow 'Get the data' in the README first.")
+    st.error(f"Database not found at {DB_PATH}. Follow 'Get the data' in the README first "
+             "(or run src/demand_forecast/make_sample.py to create the sample).")
     st.stop()
+if USING_SAMPLE:
+    st.info("Running on a small sample (8 stores, all product families, 2016 onwards). "
+            "Numbers differ from the full-data results in the README.")
 
 
 @st.cache_resource(show_spinner="Training the tuned LightGBM (first run only)...")
@@ -74,4 +81,4 @@ chart = pd.concat([past, v.rename(columns={"sales": "Actual", "pred": "Forecast"
     ["Actual", "Forecast", "MA28 baseline"]]]).sort_index()
 st.line_chart(chart)
 st.caption(f"Validation window {VAL_START} to {VAL_END}. Store: {store}, family: {family}. "
-           "Single store-family series are noisier than the all-stores total (7.0% MAPE).")
+           "Single store-family series are noisier than the all-stores total.")

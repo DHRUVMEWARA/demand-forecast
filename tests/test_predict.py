@@ -29,3 +29,20 @@ def test_best_params_load():
     p = load_best_params()
     assert p["n_estimators"] == 1500 and p["random_state"] == 42 and "num_leaves" in p
     assert len(X_COLS) == 13
+
+
+def test_make_sample(tmp_path):
+    import sqlite3
+
+    from demand_forecast.make_sample import make_sample
+
+    src, out = tmp_path / "full.db", tmp_path / "sample.db"
+    with sqlite3.connect(src) as c:
+        make_sales().assign(date=lambda d: d["date"].dt.strftime("%Y-%m-%d")).to_sql("train", c, index=False)
+        make_holidays().to_sql("holidays_events", c, index=False)
+    n = make_sample(src, out, [1], start="2017-02-01")
+    with sqlite3.connect(out) as c:
+        stores = {r[0] for r in c.execute("SELECT DISTINCT store_nbr FROM train")}
+        first = c.execute("SELECT MIN(date) FROM train").fetchone()[0]
+        n_hol = c.execute("SELECT COUNT(*) FROM holidays_events").fetchone()[0]
+    assert stores == {1} and first >= "2017-02-01" and n > 0 and n_hol == 1
