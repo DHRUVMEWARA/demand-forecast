@@ -46,3 +46,13 @@ def test_make_sample(tmp_path):
         first = c.execute("SELECT MIN(date) FROM train").fetchone()[0]
         n_hol = c.execute("SELECT COUNT(*) FROM holidays_events").fetchone()[0]
     assert stores == {1} and first >= "2017-02-01" and n > 0 and n_hol == 1
+
+
+def test_wape():
+    import numpy as np
+
+    from demand_forecast.metrics import wape
+
+    assert wape([100, 100], [90, 120]) == 15.0          # (10 + 20) / 200
+    assert wape([1, 0, 3], [1, 0, 3]) == 0
+    assert np.isnan(wape([0, 0], [1, 2]))

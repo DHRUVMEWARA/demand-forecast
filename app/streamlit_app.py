@@ -14,7 +14,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from demand_forecast.metrics import mape, rmse
+from demand_forecast.metrics import mape, rmse, wape
 from demand_forecast.predict import forecast_window, load_best_params
 
 FULL_DB = ROOT / "data" / "store_sales.db"
@@ -70,11 +70,17 @@ h = pick(history).groupby("date")["sales"].sum()
 ma28 = h[h.index < VAL_START].iloc[-28:].mean()   # flat 28-day average, same baseline as the notebook
 v["MA28 baseline"] = ma28
 
-c1, c2, c3 = st.columns(3)
-model_mape, base_mape = mape(v["sales"], v["pred"]), mape(v["sales"], v["MA28 baseline"])
-c1.metric("Model MAPE", f"{model_mape:.1f}%")
-c2.metric("Baseline MAPE (28-day average)", f"{base_mape:.1f}%")
-c3.metric("Model RMSE (sales/day)", f"{rmse(v['sales'], v['pred']):,.0f}")
+LOW_VOLUME = 20   # units/day below which MAPE is unreliable
+if v["sales"].mean() < LOW_VOLUME:
+    st.warning(f"Low volume: this selection averages {v['sales'].mean():.1f} units/day. MAPE swings "
+               "wildly on small numbers, so look at WAPE instead.")
+
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Model MAPE", f"{mape(v['sales'], v['pred']):.1f}%")
+c2.metric("Baseline MAPE (28-day average)", f"{mape(v['sales'], v['MA28 baseline']):.1f}%")
+c3.metric("Model WAPE", f"{wape(v['sales'], v['pred']):.1f}%",
+          help="Total absolute error divided by total sales. Stable on small series.")
+c4.metric("Model RMSE (sales/day)", f"{rmse(v['sales'], v['pred']):,.0f}")
 
 past = h.loc["2017-06-15":VAL_START].iloc[:-1].rename("Actual")
 chart = pd.concat([past, v.rename(columns={"sales": "Actual", "pred": "Forecast"})[
