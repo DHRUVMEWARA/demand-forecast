@@ -6,6 +6,8 @@
 
 **Live demo:** [https://dhruvmewara-demand-forecast-appstreamlit-app-9xieko.streamlit.app/](https://dhruvmewara-demand-forecast-appstreamlit-app-9xieko.streamlit.app/) (pick a store and product family; compare the forecast with actual sales)
 
+![Demo app](docs/app_screenshot.png)
+
 ## Summary
 - **Result:** a tuned LightGBM forecasts total daily sales 16 days ahead with **7.03% MAPE** on the validation window, against 11.40% for a 28-day moving average (38% lower error). On a separate holdout window never seen by the tuner it scores 3.25% vs 14.71% for the baseline.
 - **What drives it:** sales from the same weekday 3 to 4 weeks earlier (`lag_28`, `lag_21`) and the 28-day average (`roll_mean_28`). Every feature uses data at least 16 days old, and unit tests check there is no future leakage.
