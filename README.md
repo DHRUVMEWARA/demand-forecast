@@ -4,6 +4,15 @@
 
 **Problem:** Forecast total daily sales 16 days ahead to cut stock-outs and over-stock.
 
+**Live demo:** [https://dhruvmewara-demand-forecast-appstreamlit-app-9xieko.streamlit.app/](https://dhruvmewara-demand-forecast-appstreamlit-app-9xieko.streamlit.app/) (pick a store and product family; compare the forecast with actual sales)
+
+## Summary
+- **Result:** a tuned LightGBM forecasts total daily sales 16 days ahead with **7.03% MAPE** on the validation window, against 11.40% for a 28-day moving average (38% lower error). On a separate holdout window never seen by the tuner it scores 3.25% vs 14.71% for the baseline.
+- **What drives it:** sales from the same weekday 3 to 4 weeks earlier (`lag_28`, `lag_21`) and the 28-day average (`roll_mean_28`). Every feature uses data at least 16 days old, and unit tests check there is no future leakage.
+- **Engineering:** feature code and tests, Optuna tuning with MLflow tracking, SHAP explanations, CI (ruff + pytest), and a Streamlit demo app.
+- **Limits:** the model is built for the all-stores total. A single store and family that sells under about 20 units a day is too noisy to forecast well (the app warns about this), and the validation window is only 16 days.
+- **Next steps:** forecast small series at a higher level (family across stores), add oil price and store features, and validate on several windows with rolling-origin backtests.
+
 ## Data source
 - **Main:** Kaggle "Store Sales - Time Series Forecasting" (public, so anyone can rerun the project)
   - Daily sales by store and product family, 2013-2017, plus promotions, oil prices, holidays and store info
