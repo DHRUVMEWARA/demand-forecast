@@ -56,7 +56,7 @@ Loads the saved forecast `app/forecast_data.csv.gz` (instant start). Create or r
 - [x] Continuous integration (ruff + pytest)
 - [x] Demo app (Streamlit)
 ## EDA findings
-
+**Demo:** [90-sec video walkthrough](https://youtu.be/Kw7Wg6Mdpgs) · [script](docs/demo_script.md)
 ![Daily sales trend](docs/daily_sales_trend.png)
 
 1. **Sales are growing.** Average daily sales more than doubled, from ~386K in 2013 to ~856K in 2017 (+122%; 2017 data runs to mid-August). Sales drop to near zero every 1 January, when stores are closed.
