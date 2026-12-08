@@ -1,5 +1,5 @@
 # Demand Forecast
-
+![Demo GIF](docs/demo.gif)
 [![CI](https://github.com/DHRUVMEWARA/demand-forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/DHRUVMEWARA/demand-forecast/actions/workflows/ci.yml)
 
 **Problem:** Forecast total daily sales 16 days ahead to cut stock-outs and over-stock.
